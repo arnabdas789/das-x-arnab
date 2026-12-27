@@ -1,0 +1,13 @@
+{
+  "name": "das-x-arnab",
+  "version": "1.0.0",
+  "description": "DAS × ARNAB — Real-Time AI Agent Swarm Telemetry, AST Blast-Radius Analyzer & Time-Travel War Room",
+  "type": "module",
+  "scripts": {
+    "start": "node engine/server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

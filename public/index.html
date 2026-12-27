@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>DAS × ARNAB // Tactical Swarm War Room</title>
+  <style>
+    body { margin: 0; background: #090d16; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, monospace; }
+    header { padding: 16px 24px; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; }
+    h1 { margin: 0; font-size: 18px; letter-spacing: 2px; color: #38bdf8; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 20px; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 16px; }
+    .badge { background: #0284c7; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+    pre { white-space: pre-wrap; font-size: 12px; color: #94a3b8; max-height: 360px; overflow-y: auto; }
+    button { background: #38bdf8; color: #090d16; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DAS × ARNAB // SWARM WAR ROOM</h1>
+    <div>
+      <button onclick="simulatePulse()">Simulate Agent Mutation</button>
+      <span class="badge" id="status">LIVE SSE</span>
+    </div>
+  </header>
+  <div class="grid">
+    <div class="card">
+      <h3>AST Dependency Graph</h3>
+      <pre id="graph">Loading dependency graph...</pre>
+    </div>
+    <div class="card">
+      <h3>Ring-Buffer Event Stream &amp; Blast Radius</h3>
+      <pre id="events">Awaiting telemetry events...</pre>
+    </div>
+  </div>
+  <script>
+    fetch('/api/graph').then(r => r.json()).then(d => {
+      document.getElementById('graph').textContent = JSON.stringify(d.nodes, null, 2);
+    });
+    const es = new EventSource('/api/events');
+    const log = document.getElementById('events');
+    es.onmessage = (e) => {
+      const ev = JSON.parse(e.data);
+      log.textContent = `[#${ev.seq}] ${ev.agent || 'agent'} -> ${ev.file || 'idle'} | blastRadius: ${JSON.stringify(ev.impacted)}\n` + log.textContent;
+    };
+    function simulatePulse() {
+      fetch('/api/ingest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ agent: 'das-architect', status: 'mutating', file: 'engine/ringBuffer.mjs' })
+      });
+    }
+  </script>
+</body>
+</html>
